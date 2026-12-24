@@ -17,48 +17,24 @@ classifiers = [
 "Programming Language :: Python :: 3.12",
 "Topic :: Scientific/Engineering :: Artificial Intelligence",
 ]
+# Core covers the plain-torch files; everything else is an extra.
 dependencies = [
   "torch>=2.0",
   "torchvision>=0.15",
   "numpy",
-  "pandas",
-  "pip",
-  "opencv-python",
-  "matplotlib",
-  "scikit-learn",
-  "umap-learn",
-  "tqdm>=4.0",
-  "jupyter",
-  "ipykernel",
-  "ollama",
-  "pacmap",
-  "timm>=1.0",
-  "einops",
-  "numba>=0.57",
-  "llvmlite>=0.40",
-  "lightning",
-  "rich",
-  "tensorboard",
-  "dvc",
-  "dvc-ssh",
-  "termcolor",
-  "transformers",
-  "mlflow>=3.0",
-  "nvidia-ml-py",
 ]
 
-# [project.urls]
-# "Homepage" = "https://github.com/facebookresearch/sam3"
-
 [project.optional-dependencies]
-dev = ["pytest", "ruff", "python-lsp-server"]
-dvc = ["dvc", "dvc-ssh"]
-dinov3 = ["dinov3"]
+images = ["opencv-python", "pillow", "transformers"]                 # clahev2, process_anyres_image
+train = ["timm>=1.0"]                                                # build_cosine_scheduler
+plots = ["matplotlib", "pacmap", "tqdm", "umap-learn"]               # umap_features, PaCMAP
+mlflow = ["mlflow>=3.0", "nvidia-ml-py"]                             # mlflow_helper
+dinov3 = ["dinov3", "einops", "omegaconf", "pytorch-lightning"]      # models/, load_ltng_dinov3_ckpt; needs the submodule
+dev = ["pytest", "ruff"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
-include = ["latent_space"]
-# exclude = ["build*", "scripts*", "examples*", "tests"]
+include = ["latent_space*"]
 
 [[tool.uv.index]]
 name = "pytorch-cu128"
@@ -66,6 +42,6 @@ url = "https://download.pytorch.org/whl/cu128"
 explicit = true
 
 [tool.uv.sources]
-torch = [{ index = "pytorch-cu128" }]
-torchvision = [{ index = "pytorch-cu128" }]
+torch = [{ index = "pytorch-cu128", marker = "sys_platform == 'linux'" }]
+torchvision = [{ index = "pytorch-cu128", marker = "sys_platform == 'linux'" }]
 dinov3 = { path = "repos/dinov3", editable = true }
